@@ -60,10 +60,27 @@ The prototype uses plain JavaScript and CSS, with [Three.js](https://threejs.org
 ```bash
 cd 07_Prototype/source
 npm install
-node build.mjs app
+npm run build
 ```
 
-The result is `07_Prototype/source/dist/index.html`.
+This updates two things:
+
+- `07_Prototype/index.html`: one file you can open or send to someone.
+- `07_Prototype/site`: the fast version for the internet. This is the one Vercel uses.
+
+### Put it online with Vercel
+
+1. Push this project to GitHub.
+2. On [vercel.com/new](https://vercel.com/new), sign in with GitHub and import `BusinessLabs`.
+3. Press **Deploy**. Leave every setting as it is; `vercel.json` already has them.
+
+After that, every push updates the website. It is hidden from Google for now. To let Google list it, remove `X-Robots-Tag` from `vercel.json` and the `noindex` line and `robots.txt` rule in `07_Prototype/source/build.mjs`, then build again. Do this only after the client names and quotes are approved.
+
+### Speed
+
+The page shows text and a picture first, then loads the 3D. On a slow connection or a low-power device it keeps the picture and offers a **Show in 3D** button.
+
+### Where the code lives
 
 | File in `source/src` | What it does |
 |---|---|

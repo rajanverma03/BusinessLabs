@@ -1,6 +1,6 @@
 // The live 3D world: one key, a field of small blocks, five service objects, and a stream of cards.
 import * as T from 'three';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 const C=h=>new T.Color(h),mix=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 export const NAMES=['software','ai','design','commerce','consulting'];
 const RAD=Math.PI/180,ROT={software:[-18,28,4],ai:[-10,10,0],design:[-14,24,-4],commerce:[10,-26,4],consulting:[-24,20,-6]};
@@ -16,13 +16,13 @@ function glassMat(){const m=new T.MeshPhysicalMaterial({color:'#dff0ff',transpar
 function block(){const N=20,ring=(h,z,n=4)=>Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);return[h*Math.sign(c)*Math.abs(c)**(2/n),h*Math.sign(s)*Math.abs(s)**(2/n),z]});
  const R=[ring(.2,-.17),ring(.25,-.16),ring(.275,-.11),ring(.275,.0),ring(.262,.1),ring(.235,.155),ring(.18,.17)],p=[],ix=[];R.forEach(r=>r.forEach(q=>p.push(...q)));for(let j=0;j<R.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N;ix.push(a,b,b+N,a,b+N,a+N)}const t=p.length/3;p.push(0,0,.172,0,0,-.17);const L=(R.length-1)*N;for(let i=0;i<N;i++)ix.push(L+i,L+(i+1)%N,t,(i+1)%N,i,t+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g}
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
-export async function createWorld(canvas,glb,{dpr=Math.min(1.75,devicePixelRatio||1),small=false,preserve=false}={}){
- const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:preserve});r.setPixelRatio(dpr);r.toneMapping=T.NoToneMapping;
+export async function createWorld(canvas,glb,{small=false,dpr=Math.min(small?1.5:1.75,devicePixelRatio||1),preserve=false,strict=false}={}){
+ const r=new T.WebGLRenderer({canvas,alpha:true,antialias:!small||(devicePixelRatio||1)<2,powerPreference:'high-performance',failIfMajorPerformanceCaveat:strict,preserveDrawingBuffer:preserve});r.setPixelRatio(dpr);r.toneMapping=T.NoToneMapping;
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,60);cam.position.z=12;sc.environment=studio(r);sc.environmentIntensity=.62;
  const sun=new T.DirectionalLight('#ffffff',1.55);sun.position.set(-3,5,7);sc.add(sun);const rim=new T.DirectionalLight('#4db2ff',.9);rim.position.set(4,-3,2);sc.add(rim);
  const std=(o)=>new T.MeshStandardMaterial({roughness:.42,metalness:0,...o});
  const MAT={White:std({color:'#f6faff'}),Blue:std({vertexColors:true}),FlatBlue:std({color:'#0b6bf2'}),Pale:std({color:'#b5daf8'}),Sky:std({color:'#8cc8f5'}),Ink:new T.MeshLambertMaterial({color:'#05070d',envMap:null}),Navy:std({color:'#0c1f4e',roughness:.35}),Glass:glassMat(),Housing:std({vertexColors:true,roughness:.4,envMapIntensity:.8}),Rim:new T.MeshPhysicalMaterial({color:'#0a62ee',roughness:.08,transparent:true,opacity:.82,envMapIntensity:1.3,clearcoat:1}),Cap:std({vertexColors:true,roughness:.34,envMapIntensity:.85})};
- const kit=await new GLTFLoader().parseAsync(glb,'');const key=new T.Group(),kp={},objs={};NAMES.forEach(n=>{objs[n]=new T.Group();objs[n].visible=false;sc.add(objs[n])});sc.add(key);
+ const kit=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb,'');const key=new T.Group(),kp={},objs={};NAMES.forEach(n=>{objs[n]=new T.Group();objs[n].visible=false;sc.add(objs[n])});sc.add(key);
  kit.scene.updateMatrixWorld(true);
  [...kit.scene.children].forEach(function f(m){if(!m.isMesh){[...m.children].forEach(f);return}const[o,k]=m.name.split('__');const g=m.geometry.clone();if(g.attributes.position.normalized||!(g.attributes.position.array instanceof Float32Array)){const p=g.attributes.position,a=new Float32Array(p.count*3),v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);v.toArray(a,i*3)}g.setAttribute('position',new T.BufferAttribute(a,3))}else g.applyMatrix4(m.matrixWorld);
   if(k==='Blue')grad(g,1,-1.2,1.2,G1);if(k==='Housing')grad(g,3,-1.3,1.3,[[0,'#0050d2'],[.5,'#0088f5'],[1,'#14b4ff']]);if(k==='Cap')grad(g,2,.3,1.12,[[0,'#0a5cf0'],[.3,'#3e9bff'],[.62,'#e6f2ff'],[1,'#ffffff']]);

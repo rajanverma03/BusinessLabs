@@ -3,8 +3,8 @@ import {createWorld,NAMES} from './world.js';
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},R=Math.PI/180;
 const K=[-24,20,-14],zero=()=>({x:0,y:0,size:200,rx:K[0]*R,ry:K[1]*R,rz:K[2]*R,ex:0,build:6,press:0,bo:0,bs:300,bx:0,by:0,order:0,wide:1,lx:0,ly:0,ty:0,os:0,ox:0,oy:0,o0:0,o1:0,o2:0,o3:0,o4:0,co:0,c0:255,c1:255,c2:255});
 const SKY=[205,229,248],MIST=[237,245,252],WHITE=[255,255,255],NIGHT=[6,20,58];
-export async function story({canvas,glb,app,hit,onAct}){
- const small=innerWidth<700,W=await createWorld(canvas,glb,{small});let vw=innerWidth,vh=innerHeight,cur=null,secs=[],raf=0,last=0,press=0,pv=0,spin=0,spinT=0,eye=1,eyeT=-1,nextBlink=2500,burst=0,holdOrder=0,mx=0,my=0,wx=99,wy=99,active=null,act=null,paused=false,slow=0,frames=0,scale=1,ct=0,stepT=null;
+export async function story({canvas,glb,app,hit,onAct,force,onSlow}){
+ const small=innerWidth<700,W=await createWorld(canvas,glb,{small,strict:!force});let vw=innerWidth,vh=innerHeight,cur=null,secs=[],raf=0,last=0,press=0,pv=0,spin=0,spinT=0,eye=1,eyeT=-1,nextBlink=2500,burst=0,holdOrder=0,mx=0,my=0,wx=99,wy=99,active=null,act=null,paused=false,slow=0,frames=0,scale=1,ct=0,stepT=null;
  const size=()=>{vw=document.documentElement.clientWidth;vh=innerHeight;W.resize(vw,vh)};
  const scan=()=>{secs=[...app.querySelectorAll('[data-scene]')].map(el=>({el,k:el.dataset.scene,spot:el.querySelector('[data-spot]'),obj:el.querySelector('[data-obj]'),beats:[...el.querySelectorAll('.beat')],ticks:[...el.querySelectorAll('.ticks i')],bi:0}));active=null;cur=null};
  const rot=(s,x,y,z)=>{s.rx=x*R;s.ry=y*R;s.rz=z*R},bg=(s,c)=>{[s.c0,s.c1,s.c2]=c};
@@ -30,10 +30,10 @@ export async function story({canvas,glb,app,hit,onAct}){
   return s}
  const kick=(a=1)=>{pv=Math.max(pv,9*a);burst=Math.max(burst,a);eyeT=.32};
  function frame(now){raf=requestAnimationFrame(frame);if(paused||document.hidden)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;const t=now/1000;
-  if(++frames>30&&frames<400){slow+=dt>.03?1:-.4;if(slow>45&&scale>.6){scale*=.75;slow=0;canvas.style.imageRendering='auto';W.setDpr?.(scale)}}
-  const mid=vh*.5,band=vh*.34;let i=-1;const rc=secs.map(q=>q.el.getBoundingClientRect());for(let j=0;j<secs.length;j++)if(rc[j].top<=mid)i=j;if(i<0)i=0;if(!secs.length)return;
-  let s=state(secs[i],rc[i]);const nx=secs[i+1],pr=secs[i-1];let w=0,o=null;if(nx&&rc[i+1].top<mid+band){w=.5*(1-ss(0,band,rc[i+1].top-mid));o=state(nx,rc[i+1])}else if(pr&&rc[i].top>mid-band){w=.5*(1-ss(0,band,mid-rc[i].top));o=state(pr,rc[i-1])}
-  if(o&&w>0){for(const k of['lx','ly','ty'])if(!s[k]||!o[k])o[k]=s[k]=s[k]||o[k];const cw=0;if(Math.abs(s.x-o.x)<vw*.12&&Math.abs(s.y-o.y)<vh*4&&(s.co||o.co))s.x+=Math.sin(Math.PI*w)*vw*(vw>1000?.54:.36);for(const k in s)if(k!=='p')s[k]+=(o[k]-s[k])*(k==='c0'||k==='c1'||k==='c2'?cw:k==='co'?(s.co>o.co?Math.min(1,w*2.4):0):w)}
+  if(++frames>20&&!force){slow=Math.max(0,slow+(dt>.034?1:-.5));if(slow>40){slow=0;if(scale>.6){scale*=.75;W.setDpr(scale)}else{cancelAnimationFrame(raf);paused=true;return onSlow?.()}}}
+  const mid=vh*.5,band=vh*.34;let i=-1;const rc=secs.map(q=>q.el.getBoundingClientRect());for(let j=0;j<secs.length;j++)if(rc[j].top<=mid&&(j===0||scrollY>vh*.1||rc[j].top<=vh*.2))i=j;if(i<0)i=0;if(!secs.length)return;
+  let s=state(secs[i],rc[i]);const nx=secs[i+1],pr=secs[i-1];let w=0,o=null;if(nx&&rc[i+1].top<mid+band){w=.5*(1-ss(0,band,rc[i+1].top-mid))*(i?1:ss(0,vh*.22,scrollY));o=state(nx,rc[i+1])}else if(pr&&rc[i].top>mid-band){w=.5*(1-ss(0,band,mid-rc[i].top));o=state(pr,rc[i-1])}
+  if(o&&w>0){for(const k of['lx','ly','ty'])if(!s[k]||!o[k])o[k]=s[k]=s[k]||o[k];if(!s.os){s.ox=o.ox;s.oy=o.oy}if(!o.os){o.ox=s.ox;o.oy=s.oy}const cw=0;if(Math.abs(s.x-o.x)<vw*.12&&Math.abs(s.y-o.y)<vh*4&&(s.co||o.co))s.x+=Math.sin(Math.PI*w)*vw*(vw>1000?.54:.36);for(const k in s)if(k!=='p')s[k]+=(o[k]-s[k])*(k==='c0'||k==='c1'||k==='c2'?cw:k==='co'?(s.co>o.co?Math.min(1,w*2.4):0):w)}
   if(secs[i]!==active){const f=active;active=secs[i];act=active.k;if(f&&!active.seen&&['quote','why','side','cta','page'].includes(act)){spinT=1;}active.seen=1;eyeT=.32;label()}
   if(!cur)cur={...s};const a=1-Math.exp(-dt*9),b=1-Math.exp(-dt*22);for(const k in s)cur[k]+=(s[k]-cur[k])*(k==='lx'||k==='ly'||k==='ty'?1:k==='x'||k==='y'||k==='ox'||k==='oy'||k==='bx'||k==='by'?b:a);
   // hand press is a small spring on top of the scripted press
@@ -49,4 +49,4 @@ export async function story({canvas,glb,app,hit,onAct}){
  hit.addEventListener('click',()=>{kick(1);if(act==='hero')holdOrder=3.4;else if(['services','build','problem','ai'].includes(act))setTimeout(go,180);else onAct?.(act)});
  const ptr={x:vw/2,y:vh/2};addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});let ow=0;addEventListener('resize',()=>{if(innerWidth!==ow||Math.abs(innerHeight-vh)>120){ow=innerWidth;size()}});
  size();raf=requestAnimationFrame(frame);
- return{scan,kick,step(n){stepT=n;kick(.8);if(n>=6)spinT=1},reset(){stepT=null},pause(v){paused=v;hit.style.visibility=v?'hidden':''},get act(){return act},get order(){return cur?.order},get state(){return cur}}}
+ return{stop(){cancelAnimationFrame(raf);paused=true;hit.hidden=true;W.dispose()},scan,kick,step(n){stepT=n;kick(.8);if(n>=6)spinT=1},reset(){stepT=null},pause(v){paused=v;hit.style.visibility=v?'hidden':''},get act(){return act},get order(){return cur?.order},get state(){return cur}}}

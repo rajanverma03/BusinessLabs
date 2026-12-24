@@ -3,7 +3,7 @@
 ## What the prototype is
 Plain JavaScript and CSS with one library (Three.js, for the key). It is a reference for behaviour, not production code: pages render in the browser and forms send nothing.
 
-`07_Prototype/source`: run `npm install`, then `node build.mjs app`. The result is `dist/index.html`.
+`07_Prototype/source`: run `npm install`, then `npm run build`. The result is `dist/index.html`.
 
 | File | Holds |
 |---|---|

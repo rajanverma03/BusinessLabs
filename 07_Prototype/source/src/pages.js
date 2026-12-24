@@ -1,6 +1,6 @@
 import {NAV,BOOK,SERVICES,PROBLEMS,WORK,CATS,POSTS,TOPICS} from './data.js';import {ic,SETS} from './icons.js';import {markSVG} from './logo.mjs';
-export const A={logo:'',logoRev:'',img:{}}; // filled by the build
-const im=(k,alt='',c='')=>`<img class="${c}" src="${A.img[k]||''}" alt="${alt}">`;
+export const A={logo:'',logoRev:'',img:{},size:{},small:{}}; // filled by the build
+const im=(k,alt='',c='',o={})=>{const z=A.size[k],m=A.small[k];return `<img ${c?`class="${c}"`:''} src="${A.img[k]||''}" ${m?`srcset="${m} 640w, ${A.img[k]} 1000w" sizes="(max-width:640px) 320px, 840px"`:''} ${z?`width="${z[0]}" height="${z[1]}"`:''} alt="${alt}" ${o.first?'fetchpriority="high"':'loading="lazy"'} decoding="async">`};
 const ph=(t,c='')=>`<span class="ph ${c}">${t}</span>`;
 const btn=(t,h,c='solid',e='')=>`<a class="btn ${c}" href="#${h}" ${e}><span>${t}</span></a>`;
 const book=(c='soft',t='Book a free call')=>`<button type="button" class="btn ${c}" data-modal="book"><span>${t}</span></button>`;
@@ -9,7 +9,7 @@ const nb=s=>s.replace('direct-to-consumer','<span class="nb">direct-to-consumer<
 const crumbs=a=>`<nav class="crumbs" aria-label="Breadcrumb"><ol>${a.map(([t,h])=>`<li>${h?`<a href="#${h}">${t}</a>`:`<span aria-current="page">${t}</span>`}</li>`).join('')}</ol></nav>`;
 export const tile=`<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="50"/>${markSVG('#fff','#000')}</svg>`;
 const sec=(scene,label,c,inner,d='')=>`<section class="sec ${c}" data-scene="${scene}" data-key="${label}" ${d}><div class="wrap">${inner}</div></section>`;
-const spot=(k,c='')=>`<div class="spot ${c}" data-spot>${k?im(k):''}</div>`;
+const spot=(k,c='',o)=>`<div class="spot ${c}" data-spot>${k?im(k,'','',o):''}</div>`;
 // a chapter: stays on screen while its beats change with scrolling
 const chapter=(scene,label,c,beats,extra='',spotHtml='',d='')=>`<section class="chap ${c}" data-scene="${scene}" data-key="${label}" style="--n:${beats.length}" ${d}><div class="pin"><div class="wrap stagebox">${extra}<ol class="beats">${beats.map((b,i)=>`<li class="beat ${i?'':'on'}">${b}</li>`).join('')}</ol>${spotHtml}<div class="ticks" aria-hidden="true">${beats.map(()=>'<i></i>').join('')}</div></div></div></section>`;
 export const header=(route,menu)=>`<header class="hdr"><div class="hdr-in"><a class="logo" href="#/" aria-label="Business Labs, home"><img src="${A.logo}" alt="Business Labs" width="1750" height="599"><img class="rev" src="${A.logoRev}" alt="" width="1750" height="599"></a>
@@ -31,7 +31,7 @@ const person=(n,r,p)=>`<li><div class="portrait" aria-hidden="true">${tile}</div
 export const clients=['Gulp Beauty','Floor Bidz','Jobgate','Texas Wine Lover','GuestAdvisor.ca','Estate.Studio'];
 const quote=(who='Hiten Shah',role='Marketing Head, Gulp Beauty')=>`<figure class="quote"><blockquote><p>Approved client quote goes here. Two short sentences about what was in the way, and what changed.</p></blockquote><figcaption><b>${who}</b><span>${role}</span>${ph('Quote and permission needed')}</figcaption></figure>`;
 const BUILD=[['Brief','Agree the problem and what success looks like.'],['Strategy','Settle structure and technology first.'],['Prototype','Click through it before it is built.'],['Build','Short cycles, with something to see each time.'],['Test','On real devices, with real content.'],['Launch','Release, training and what comes next.']];
-const home=()=>`<section class="hero" data-scene="hero" data-key="Business Labs"><div class="wrap"><div class="hero-t"><h1>We turn complex business challenges into powerful digital solutions.</h1><div class="row">${btn('Start a project','/enquiry','solid lg')}${book('soft lg')}</div></div>${spot('heroscene')}<p class="tip" data-live>Press the key</p></div></section>
+const home=()=>`<section class="hero" data-scene="hero" data-key="Business Labs"><div class="wrap"><div class="hero-t"><h1>We turn complex business challenges into powerful digital solutions.</h1><div class="row">${btn('Start a project','/enquiry','solid lg')}${book('soft lg')}</div></div>${spot('heroscene','',{first:1})}<p class="tip" data-live>Press the key</p><button type="button" class="btn soft sm on3d" data-3d hidden><span>Show in 3D</span></button></div></section>
 <section class="trust" data-scene="pass" data-key="Clients"><div class="wrap"><p>Teams we have worked with ${ph('Client permission needed')}</p><ul>${clients.map(c=>`<li>${c}</li>`).join('')}</ul></div></section>
 ${chapter('problem','Problem','',[['chaos','Work gets scattered.','Too many tools. The same job done twice. No clear plan.'],['mid','We find the pattern.','We start with the business and map what is really happening.'],['order','Then it works as one.','Design, software and AI, fitted around you.']].map(([k,h,p])=>`${im(k,'','still')}<h2>${h}</h2><p>${p}</p>`),'',spot(''))}
 ${sec('pass','Find a fit','',`<h2 class="mid">What is getting in your way?</h2><div data-problems>${picker()}</div>`)}

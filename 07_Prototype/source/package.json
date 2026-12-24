@@ -1,23 +1,15 @@
 {
-  "name": "w",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "business-labs-prototype",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node build.mjs app && node build.mjs site && rm -rf ../site && cp -r site ../site && cp dist/index.html ../index.html"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@figma/plugin-typings": "^1.143.0",
     "@fontsource-variable/red-hat-display": "^5.3.1",
     "@fontsource-variable/red-hat-text": "^5.3.1",
-    "@gltf-transform/cli": "^4.5.1",
-    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
-    "lucide-static": "^1.96.0",
-    "three": "^0.188.0",
-    "typescript": "^5.9.3"
+    "three": "^0.188.0"
   }
 }

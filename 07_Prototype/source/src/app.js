@@ -1,5 +1,5 @@
-import * as P from './pages.js';import {story} from './story.js';import {reviewRoute,reviewInit} from './review.js';
-P.A.logo=__LOGO__;P.A.logoRev=__REV__;P.A.img=__IMG__;
+import * as P from './pages.js';import {glb} from './glb.js';import {reviewRoute,reviewInit} from './review.js';
+P.A.logo=__LOGO__;P.A.logoRev=__REV__;P.A.img=__IMG__;P.A.size=__SIZE__;P.A.small=__SMALL__;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app'),ov=$('#ov');const off={scan(){},kick(){},step(){},reset(){},pause(){}};let bot=off,path='/',eq={n:0,a:{},e:{}},wf={f:'all',q:''},pf={f:'all',q:''},back=null,cleanup=null;
 const store={get(){try{return JSON.parse(localStorage.getItem('bl-enquiry')||'null')}catch{return null}},set(v){try{v?localStorage.setItem('bl-enquiry',JSON.stringify(v)):localStorage.removeItem('bl-enquiry')}catch{}}};
@@ -15,7 +15,7 @@ function go(first){const h=fromHash(location.hash),[p,qs]=h.split('?');path=p.re
  if(path==='/enquiry'){if(eq.n===6)eq={n:0,a:{},e:{}};if(q.has('p'))eq.a.detail||=['We do too much by hand. ','Our website does not bring in business. ','We have an idea and no technical team. ','We want to use AI and need to know where. ','Our platform cannot keep up. ','We have quotes but no clear plan. '][+q.get('p')]||'';if(q.has('s')){const m={software:1,ai:4,design:0,commerce:2}[q.get('s')];if(m!=null&&!eq.a.build?.length)eq.a.build=[P.EQ[0].opts[m]]}}
  if(path.startsWith('/work')&&!path.slice(5))wf={f:'all',q:''};pf={f:'all',q:''};
  const rv=reviewRoute(path);const st=path==='/enquiry'?eq:{};const r=rv||P.render(path,st);
- app.innerHTML=r.bare?r.html:P.header(path)+r.html+P.footer();fixLinks(app);document.title=r.title==='Business Labs'?'Business Labs website prototype':r.title+' | Business Labs';
+ if(!(first&&path==='/'&&app.firstElementChild))app.innerHTML=r.bare?r.html:P.header(path)+r.html+P.footer();fixLinks(app);document.title=r.title==='Business Labs'?'Business Labs website prototype':r.title+' | Business Labs';
  closeOv(true);scrollTo(0,0);if(!first){const t=$('h1',app);if(t){t.tabIndex=-1;t.focus({preventScroll:true});t.style.outline='none'}}
  bot.reset();bot.scan();bot.pause(!!r.nokey);if(r.nokey){document.body.classList.remove('dark');document.documentElement.style.setProperty('--c1','#CDE5F8')}if(!first)bot.kick(.6);if(rv)cleanup=reviewInit(app,path)}
 function openOv(kind,html){back=document.activeElement;ov.className='on '+kind;ov.innerHTML=kind==='menu'?`<div class="frame">${html}</div>`:html;fixLinks(ov);document.body.style.overflow='hidden';app.inert=true;bot.pause(true);($('.dlg .row a,.dlg .row button',ov)||$('.x',ov))?.focus()}
@@ -60,9 +60,21 @@ document.addEventListener('focusin',e=>{const b=e.target.closest('.beat');if(!b|
 // without 3D: keep the header readable over whatever is behind it
 const head=()=>{if(document.body.classList.contains('live'))return;const n=$$('.night',app).some(e=>{const r=e.getBoundingClientRect();return r.top<50&&r.bottom>50});document.body.classList.toggle('dark',n);document.body.classList.toggle('strip-on',scrollY>60);document.documentElement.style.setProperty('--c1',n?'#06143A':'#EDF5FC')};addEventListener('scroll',head,{passive:true});
 addEventListener('hashchange',()=>{go();head()});go(true);
-// the 3D layer is an enhancement: every page is complete without it
-const mq=matchMedia('(prefers-reduced-motion:reduce)');
-const start=async()=>{if(mq.matches||navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2))return;try{const c=$('#world'),g=Uint8Array.from(atob(__GLB__.split(',')[1]),x=>x.charCodeAt(0)).buffer;
- const s=await story({canvas:c,glb:g,app,hit:$('#hit'),onAct:k=>{if(k==='cta')setTimeout(()=>location.hash='#enquiry',420);else if(k==='enquiry')$('.eq')?.requestSubmit()}});
- const y=scrollY,h=document.documentElement.scrollHeight;document.body.classList.add('live');bot=s;window.__s=s;s.scan();if(y>40)scrollTo(0,y*document.documentElement.scrollHeight/h);c.addEventListener('webglcontextlost',()=>{document.body.classList.remove('live');s.pause(true);bot=off});mq.addEventListener('change',()=>location.reload())}catch(e){console.warn('3D layer not started',e.message)}};
-start();
+// The 3D layer is an enhancement: every page is complete without it.
+// It loads after the page is usable, and only where the device and connection can carry it.
+const mq=matchMedia('(prefers-reduced-motion:reduce)'),force=/[?&]3d/.test(location.search);
+const slowNet=()=>{const c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')))return true;
+ const r=performance.getEntriesByType('resource').filter(e=>e.encodedBodySize>4000);if(!r.length)return false;const b=r.reduce((a,e)=>a+e.encodedBodySize,0),t=Math.max(...r.map(e=>e.responseEnd))-Math.min(...r.map(e=>e.requestStart||e.startTime));return b>60000&&b/t<150}; // under about 1.2 Mbit/s
+const weak=()=>(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
+const seen=k=>{try{return sessionStorage.getItem(k)}catch{return null}},mark=k=>{try{sessionStorage.setItem(k,1)}catch{}};
+// leave 3D without losing the reader's place
+const stop3d=()=>{if(!document.body.classList.contains('live'))return;const el=$$('[data-scene]',app).filter(e=>e.getBoundingClientRect().top<=innerHeight*.4).pop();document.body.classList.remove('live','dark');bot.stop?.();bot=off;$('#hit').hidden=true;$('#world').style.display='none';el?.scrollIntoView({behavior:'instant'})};
+let busy=0;
+const start=async()=>{if(busy||document.body.classList.contains('live')||mq.matches||innerHeight<480)return;busy=1;try{const [{story},g]=await Promise.all([import('./story.js'),glb()]);
+ const c=$('#world');const s=await story({canvas:c,glb:g,app,hit:$('#hit'),force,onSlow:()=>{mark('bl-still');stop3d()},onAct:k=>{if(k==='cta')setTimeout(()=>location.hash='#enquiry',420);else if(k==='enquiry')$('.eq')?.requestSubmit()}});
+ const el=$$('[data-scene]',app).filter(e=>e.getBoundingClientRect().top<=innerHeight*.4).pop(),y=scrollY;document.body.classList.add('live');bot=s;window.__s=s;s.scan();if(y>40)el?.scrollIntoView({behavior:'instant'});c.addEventListener('webglcontextlost',stop3d)}catch(e){console.info('Showing still images:',e.message)}busy=0};
+mq.addEventListener('change',()=>mq.matches?stop3d():0);addEventListener('resize',()=>{if(innerHeight<480&&innerWidth>innerHeight)stop3d()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-3d]');if(b){b.querySelector('span').textContent='Loading 3D';start().then(()=>{b.hidden=true})}});
+const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,300);
+const decide=()=>later(()=>{if(force)return start();if(mq.matches||seen('bl-still'))return;if(weak()||slowNet()){const b=$('[data-3d]');if(b&&innerHeight>=480)b.hidden=false;return}start()});
+document.readyState==='complete'?decide():addEventListener('load',decide);
