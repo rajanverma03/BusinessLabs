@@ -1,0 +1,13 @@
+/* Rebuilt in Phase 06 from approved decisions and the logo. Not recovered Phase 04 values. */
+:root{
+  --ink-black:#000000; --ink-body:#3B4252; --ink-quiet:#5A6275;
+  --key-blue:#1B4DFF; --key-blue-edge:#0E2FB3; --key-white-edge:#C6CFE2; --key-selected:#0B1433;
+  --surface-white:#FFFFFF; --surface-desk:#EDF0F7; --surface-line:#D3DAE8;
+  --ext-coral:#FF6A5E; --ext-amber:#FFC02E; --ext-sky:#BFD0FF; --ext-mint:#A9E5CB;
+  --brand-red:#FF0000; --status-error:#B8121B; --status-success:#0A6B43;
+  --font-display:'Red Hat Display',system-ui,sans-serif; --font-text:'Red Hat Text',system-ui,sans-serif;
+  --space-1:4px; --space-2:8px; --space-3:16px; --space-4:24px; --space-5:32px; --space-6:48px; --space-7:64px; --space-8:88px; --space-9:112px;
+  --radius-key:12px; --radius-key-large:18px; --radius-spacebar:22px; --radius-field:4px; --radius-info:0;
+  --depth-key:5px; --depth-key-small:4px; --depth-key-large:9px; --depth-spacebar:12px;
+  --ease-rise:cubic-bezier(.2,.8,.2,1); --time-press:90ms; --time-rise:620ms; --time-dialog:220ms; --time-logo:1250ms;
+}

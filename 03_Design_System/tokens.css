@@ -1,0 +1,10 @@
+:root{ /* version 2 */
+  --ink-heading:#07163D; --ink-body:#42506F; --ink-quiet:#5B6985;
+  --action-blue:#0866EA; --action-blue-dark:#0550BF;
+  --surface-navy:#06143A; --surface-sky:#CDE5F8; --surface-mist:#EDF5FC; --surface-white:#FFFFFF; --surface-line:#D3E2F0;
+  --status-error:#B8121B;
+  --font-display:'Red Hat Display',system-ui,sans-serif; --font-text:'Red Hat Text',system-ui,sans-serif;
+  --radius-pill:99px; --radius-panel:28px; --radius-large:36px; --radius-field:18px;
+  --section:150px; --section-tablet:110px; --section-mobile:84px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}

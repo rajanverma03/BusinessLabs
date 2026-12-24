@@ -1,0 +1,21 @@
+{
+  "name": "w",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@figma/plugin-typings": "^1.143.0",
+    "@fontsource-variable/red-hat-display": "^5.3.1",
+    "@fontsource-variable/red-hat-text": "^5.3.1",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "typescript": "^5.9.3"
+  }
+}
